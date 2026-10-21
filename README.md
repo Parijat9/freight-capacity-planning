@@ -4,6 +4,10 @@ Helps a planner compare how much freight capacity to reserve for the coming week
 
 Reserving too much leaves paid capacity unused. Reserving too little means buying extra capacity or leaving loads uncovered. This project compares those costs using past demand and possible new work.
 
+## Weekly planning sheet
+
+Compare expected loads with reserved capacity, then review forecast reliability and cost assumptions alongside the chart.
+
 ![Weekly demand and capacity report](docs/preview.png)
 
 [Open the sample report](https://parijat9.github.io/reports/capacity.html) · [Download the Excel model](excel/capacity-plan.xlsx)

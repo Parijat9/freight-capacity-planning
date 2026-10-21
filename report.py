@@ -14,12 +14,12 @@ def render(path, title, subtitle, metrics, rows, narrative, chart=""):
     )
     headers = "".join(f'<th>{escape(k.replace("_", " "))}</th>' for k in fields)
     html = """<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>TITLE</title><style>
-    :root{font-family:Arial,sans-serif;color:#17283a;background:#f3f4f0}*{box-sizing:border-box}body{margin:0}header{padding:42px 5vw;background:#132a39;color:#fff}header p{color:#d7e3e9;max-width:900px;line-height:1.6;font-size:18px}h1{font-size:clamp(30px,4vw,48px);margin:18px 0}small{font-size:13px;letter-spacing:.04em}main{padding:28px 5vw;max-width:1600px;margin:auto}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}article{background:white;padding:24px;border-top:3px solid #b28743}article small{color:#526273}strong{display:block;font-size:30px;margin-top:14px}section{margin-top:28px;background:white;padding:24px}h2{font-size:22px}p{line-height:1.65}input{padding:13px;font-size:16px;border:1px solid #9babb6;width:min(100%,500px)}.scroll{overflow:auto;margin-top:22px;max-height:560px}table{border-collapse:collapse;width:100%;font-size:15px}th{position:sticky;top:0;background:#e8eef0;text-align:left;text-transform:capitalize}td,th{padding:13px 16px;border-bottom:1px solid #e4e8e9;white-space:nowrap}tr:hover{background:#f7f4ed}footer{padding:25px 5vw;color:#536272;font-size:14px}.count{color:#536272;font-size:14px}</style>
-    <header><small>PARIJAT ANAND / OPERATIONS ANALYTICS</small><h1>TITLE</h1><p>SUBTITLE</p></header>
-    <main><div class="cards">CARDS</div><section><h2>Review notes</h2><p>NARRATIVE</p></section>CHART<section><h2>Detailed results</h2><label for="filter">Search the results</label><br><br><input id="filter" placeholder="Enter a lane, record ID or status"><p class="count" id="count"></p><div class="scroll"><table><thead><tr>HEADERS</tr></thead><tbody id="rows"></tbody></table></div></section></main><footer>Sample data. Rebuild this report with python run.py.</footer>
+    <title>TITLE</title><style>STYLES</style>
+    <header><small>WEEKLY CAPACITY / PLANNING SHEET</small><h1>TITLE</h1><p>SUBTITLE</p></header>
+    <main><div class="planning">CHART<div class="cards">CARDS</div></div><section class="notes"><h2>Forecast assumptions</h2><p>NARRATIVE</p></section><section class="results"><h2>Detailed results</h2><label for="filter">Search the results</label><br><br><input id="filter" placeholder="Enter a lane, record ID or status"><p class="count" id="count"></p><div class="scroll"><table><thead><tr>HEADERS</tr></thead><tbody id="rows"></tbody></table></div></section></main><footer>Sample data. Rebuild this report with python run.py.</footer>
     <script>const data=PAYLOAD,fields=FIELDS;const body=document.getElementById('rows');function draw(){const q=document.getElementById('filter').value.toLowerCase();const filtered=data.filter(r=>Object.values(r).some(v=>String(v).toLowerCase().includes(q)));body.replaceChildren();for(const row of filtered.slice(0,500)){const tr=document.createElement('tr');for(const field of fields){const td=document.createElement('td');td.textContent=row[field];tr.appendChild(td)}body.appendChild(tr)}document.getElementById('count').textContent=filtered.length+' matching records'+(filtered.length>500?' (first 500 shown)':'')}document.getElementById('filter').addEventListener('input',draw);draw();</script></html>"""
     for key, value in [
+        ("STYLES", Path(__file__).with_name("report.css").read_text(encoding="utf-8")),
         ("SUBTITLE", escape(subtitle)),
         ("TITLE", escape(title)),
         ("CARDS", cards),
@@ -34,27 +34,19 @@ def render(path, title, subtitle, metrics, rows, narrative, chart=""):
 
 
 def comparison_chart(title, labels, series):
-    """Small SVG chart. Labels and values come from the same reporting rows."""
-    width, left, plot = 900, 90, 650
-    height = 85 + len(labels) * (len(series) * 25 + 20)
-    maximum = max((value for _, values in series for value in values), default=1) or 1
-    colors = ["#28677d", "#b78a40"]
-    parts = [
-        f'<section><h2>{escape(title)}</h2><svg role="img" aria-label="{escape(title)}" viewBox="0 0 {width} {height}" style="width:100%;max-width:1100px">'
-    ]
-    for j, (name, _) in enumerate(series):
-        parts.append(
-            f'<rect x="{left+j*250}" y="5" width="12" height="12" fill="{colors[j%2]}"/><text x="{left+20+j*250}" y="17" font-size="15">{escape(name)}</text>'
-        )
-    for i, label in enumerate(labels):
-        y = 50 + i * (len(series) * 25 + 20)
-        parts.append(
-            f'<text x="5" y="{y+15}" font-size="15">{escape(str(label))}</text>'
-        )
-        for j, (_, values) in enumerate(series):
-            value = values[i]
-            bar = max(0, value) / maximum * plot
-            parts.append(
-                f'<rect x="{left}" y="{y+j*25}" width="{bar:.2f}" height="18" fill="{colors[j%2]}"/><text x="{left+bar+9:.2f}" y="{y+j*25+14}" font-size="14">{value:,.1f}</text>'
-            )
-    return "".join(parts) + "</svg></section>"
+    """Grouped columns compare expected and reserved loads on a common scale."""
+    maximum=max((v for _,values in series for v in values),default=1) or 1
+    colors=['#2864c7','#a5bee7']
+    parts=[f'<section class="chart-panel"><h2>{escape(title)}</h2><svg role="img" aria-label="{escape(title)}" viewBox="0 0 800 420" style="width:100%">']
+    for j,(name,_) in enumerate(series):
+        parts.append(f'<rect x="{40+j*230}" y="5" width="12" height="12" fill="{colors[j%2]}"/><text x="{60+j*230}" y="16" font-size="14">{escape(name)}</text>')
+    for tick in range(5):
+        y=355-tick*65
+        parts.append(f'<line x1="50" y1="{y}" x2="780" y2="{y}" stroke="#dce6f5"/><text x="0" y="{y+4}" font-size="12">{maximum*tick/4:.0f}</text>')
+    for i,label in enumerate(labels):
+        x=75+i*115
+        parts.append(f'<text x="{x+28}" y="390" font-size="14">{escape(str(label))}</text>')
+        for j,(_,values) in enumerate(series):
+            v=values[i];h=v/maximum*260
+            parts.append(f'<rect x="{x+j*35}" y="{355-h:.2f}" width="29" height="{h:.2f}" rx="3" fill="{colors[j%2]}"/><text x="{x+j*35+14}" y="{345-h:.2f}" text-anchor="middle" font-size="11">{v:.0f}</text>')
+    return ''.join(parts)+'</svg></section>'
