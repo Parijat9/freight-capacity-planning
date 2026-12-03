@@ -1,4 +1,4 @@
-# Freight demand and capacity planning
+# Freight Demand And Capacity Planning
 
 Helps a planner compare how much freight capacity to reserve for the coming week.
 
