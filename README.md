@@ -24,6 +24,8 @@ Compare expected loads with reserved capacity, then review forecast reliability 
 
 Use Python 3.10 or newer. The example needs no extra packages or account access.
 
+Run these commands from the repository root, where `run.py` is located.
+
 ```bash
 python -m unittest discover -s tests -v
 python run.py
