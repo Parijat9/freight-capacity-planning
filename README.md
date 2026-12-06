@@ -31,7 +31,7 @@ python -m unittest discover -s tests -v
 python run.py
 ```
 
-Open `build/index.html`. The run also saves CSV files containing the forecasts, checks and capacity choices.
+Open `build/index.html` in your browser. The `build/` folder also contains CSV files with the forecasts, checks and capacity choices.
 
 ## How it works
 
