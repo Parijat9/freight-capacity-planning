@@ -45,7 +45,7 @@ Open `build/index.html` in your browser. The `build/` folder also contains `fore
 
 The example uses made-up records: 104 weeks to build the forecast and 12 later weeks to check it. Across six routes, total absolute forecast error was 5.72% of total actual demand.
 
-The forecast beat both simpler methods on five routes, but not on the sixth. Its expected range captured about 79% of the checked values, below the intended 90%. That means the range was too narrow and needs improvement.
+The forecast beat both simpler methods on five routes, but not on the sixth. About 79% of the actual demand values in the 12 evaluation weeks fell within the forecast range, below the 90% coverage target. That means the range was too narrow and needs improvement.
 
 The cost comparison is a planning example, not a claim of actual savings. Demand, rates and sales opportunities are all sample inputs.
 
