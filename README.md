@@ -8,7 +8,7 @@ Reserving too much leaves paid capacity unused. Reserving too little means buyin
 
 Compare expected loads with reserved capacity, then review forecast reliability and cost assumptions alongside the chart.
 
-![Weekly demand and capacity report](docs/preview.png)
+![Weekly planning report comparing forecast load volumes with reserved capacity](docs/preview.png)
 
 [Open the sample report](https://parijat9.github.io/reports/capacity.html) · [Download the Excel model](excel/capacity-plan.xlsx)
 
